@@ -7,7 +7,7 @@
         Módulo que añade un campo close_rate al modelo crm.lead y
         lo actualiza automáticamente al cambiar de etapa.
     """,
-    'author': 'Your Company',
+    'author': 'Aurux',
     'website': 'https://www.yourcompany.com',
     'depends': ['crm'],
     'data': [
