@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_spiritours_crm_form_inherit" model="ir.ui.view">
+        <field name="name">spiritours.crm.form.inherit</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+        
+            <xpath expr="//sheet/group" position="after">
+                <group>
+                    <group>
+                        <field name="x_studio_ext"/>
+                        <field name="x_studio_communication_channel"/>
+                    </group>
+                    <group>
+                        <field name="x_studio_sitio_web" widget="url"/>
+                        <field name="x_studio_customer_type"/>
+                        <field name="x_studio_nombre_del_viaje"/>
+                    </group>
+                </group>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Trip Information">
+                    <group>
+                        <field name="x_studio_fecha_limite_descuento" readonly="1"/>
+                        <field name="x_studio_formulaire_dinscription" widget="url" readonly="1"/>
+                        <field name="x_studio_itinerario_itineraire" widget="url" readonly="1"/>
+                        <field name="x_studio_stock" readonly="1"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

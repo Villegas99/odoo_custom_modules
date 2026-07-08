@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_spiritours_event_form_inherit" model="ir.ui.view">
+        <field name="name">spiritours.event.form.inherit</field>
+        <field name="model">event.event</field>
+        <field name="inherit_id" ref="event.view_event_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='event_type_id']" position="after">
+                <field name="x_studio_link_del_viaje" widget="url"/>
+                <field name="x_studio_id"/>
+            </xpath>
+            
+            <xpath expr="//notebook" position="inside">
+                <page string="Información del viaje">
+                    <group>
+                        <field name="x_studio_itinerario"/>
+                        <field name="x_studio_sku"/>
+                        <field name="x_studio_price"/>
+                        <field name="x_studio_stock"/>
+                        <field name="x_studio_acompanante"/>
+                        <field name="x_studio_formulario_de_inscripcion"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
