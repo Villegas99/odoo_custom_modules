@@ -25,10 +25,6 @@ class SpiritoursCrm(models.Model):
         'event.event',
         string='Nombre del viaje (Nom du voyage)'
     )
-    x_studio_fecha_limite_descuento = fields.Date(
-        related='x_studio_nombre_del_viaje.x_studio_fecha_limite_descuento',
-        string='Fecha límite descuento (Date limite pour bénéficier du rabais)'
-    )
     x_studio_formulaire_dinscription = fields.Char(
         related='x_studio_nombre_del_viaje.x_studio_formulario_de_inscripcion',
         string='Formulario de inscripción (Formulaire d\'inscription)'
