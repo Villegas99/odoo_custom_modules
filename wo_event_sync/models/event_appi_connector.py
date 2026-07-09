@@ -1,6 +1,7 @@
 from odoo import models, fields, api, _
 from ..services.woo_client import WooAPIClient
 import logging
+from datetime import datetime
 
 _logger = logging.getLogger(__name__)
 
@@ -104,6 +105,64 @@ class EventEvent(models.Model):
         # Si no se encontró la clave, devolver string vacío
         return ''
 
+    def _extract_date_from_title(self, titre_value):
+        """
+        Intenta extraer información de fecha del valor de 'titre_2'.
+        
+        Ejemplo de entrada: 'Pèlerinage du 15 février au 1er mars 2027 (15 jours / 13 nuits)'
+        Retorna el texto completo ya que contiene la información de fecha del viaje.
+        
+        Args:
+            titre_value (str): Valor del campo 'titre_2' del meta_data
+        
+        Returns:
+            str: El texto con la información de fecha, o string vacío si no es válido
+        """
+        if not titre_value or not isinstance(titre_value, str):
+            return ''
+        
+        titre_value = titre_value.strip()
+        
+        # Ignorar referencias internas de ACF
+        if titre_value.startswith('field_'):
+            return ''
+        
+        return titre_value
+
+    def _parse_date_reference(self, date_str):
+        """
+        Convierte una fecha en formato 'YYYYMMDD' a un objeto date de Python.
+        
+        Ejemplo: '20270215' -> date(2027, 2, 15)
+        
+        Args:
+            date_str (str): Fecha en formato 'YYYYMMDD'
+        
+        Returns:
+            date|bool: Objeto date de Python, o False si el formato es inválido
+        """
+        if not date_str or not isinstance(date_str, str):
+            return False
+        
+        date_str = date_str.strip()
+        
+        # Verificar que tenga exactamente 8 dígitos
+        if len(date_str) != 8 or not date_str.isdigit():
+            _logger.warning(f'Formato de fecha inválido para date_reference: {date_str}')
+            return False
+        
+        try:
+            year = int(date_str[0:4])
+            month = int(date_str[4:6])
+            day = int(date_str[6:8])
+            
+            # Crear objeto date (esto valida automáticamente que sea una fecha válida)
+            from datetime import date
+            return date(year, month, day)
+        except (ValueError, IndexError) as e:
+            _logger.warning(f'Error al parsear fecha date_reference: {date_str} - {str(e)}')
+            return False
+
     def action_sync_woo_products(self):
         """Sincroniza todos los productos desde WooCommerce hacia eventos de Odoo"""
         client = WooAPIClient()
@@ -143,6 +202,17 @@ class EventEvent(models.Model):
                 itinerario = self._get_meta_value(meta_data, 'bouton_supplementaire_0_url')
                 formulario_inscripcion = self._get_meta_value(meta_data, 'bouton_supplementaire_1_url')
                 accompagnateurs = self._get_accompagnateurs_names(meta_data)
+                fecha_viaje = self._get_meta_value(meta_data, 'titre_2')
+                date_reference = self._get_meta_value(meta_data, 'date_reference')
+
+                # Si se encontró 'titre_2', extraer la información de fecha
+                if fecha_viaje:
+                    fecha_viaje = self._extract_date_from_title(fecha_viaje)
+
+                # Si se encontró 'date_reference', convertir a objeto date
+                fecha_salida = False
+                if date_reference:
+                    fecha_salida = self._parse_date_reference(date_reference)
 
                 # Buscar producto existente por ID de WooCommerce o SKU
                 existing = self.env['event.event'].search([
@@ -174,6 +244,12 @@ class EventEvent(models.Model):
                 # Asignar acompañantes si el campo existe (siempre asignar, incluso string vacío)
                 if self._has_field('x_studio_acompañante'):
                     vals['x_studio_acompañante'] = accompagnateurs
+                # Asignar fecha del viaje si el campo existe y hay valor
+                if self._has_field('x_studio_fecha_del_viaje') and fecha_viaje:
+                    vals['x_studio_fecha_del_viaje'] = fecha_viaje
+                # Asignar fecha de salida si el campo existe y se pudo parsear la fecha
+                if self._has_field('x_studio_fecha_de_salida') and fecha_salida:
+                    vals['x_studio_fecha_de_salida'] = fecha_salida
 
                 # Escribir valores en Odoo sin activar tracking
                 if existing:

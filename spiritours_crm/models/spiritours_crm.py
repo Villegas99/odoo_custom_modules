@@ -37,3 +37,12 @@ class SpiritoursCrm(models.Model):
         related='x_studio_nombre_del_viaje.x_studio_stock',
         string='Stock'
     )
+    x_studio_fecha_de_salida = fields.Date(
+        related='x_studio_nombre_del_viaje.x_studio_fecha_de_salida',
+        string='Fecha de salida (Date de départ)'
+    )
+
+    x_studio_fecha_del_viaje = fields.Char(
+        related='x_studio_nombre_del_viaje.x_studio_fecha_del_viaje',
+        string='Fecha del viaje (Date du voyage)'
+    )
